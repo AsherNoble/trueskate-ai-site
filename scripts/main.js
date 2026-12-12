@@ -309,6 +309,38 @@
     setMode();
   }
 
+  /* ---------- Mobile diagram carousel ---------- */
+  function initDiagramCarousel() {
+    var track = document.querySelector(".doc-figs--diagrams");
+    if (!track) return;
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var nav = document.createElement("div");
+    nav.className = "doc-reel-nav";
+    nav.setAttribute("role", "group");
+    nav.setAttribute("aria-label", "Diagram carousel");
+    var dots = Array.from(track.children).map(function (_, i) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Show diagram " + (i + 1));
+      dot.addEventListener("click", function () {
+        track.scrollTo({left: i * track.clientWidth, behavior: reducedMotion.matches ? "instant" : "smooth"});
+      });
+      nav.appendChild(dot);
+      return dot;
+    });
+    track.after(nav);
+
+    function markActive() {
+      var active = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach(function (dot, i) {
+        dot.setAttribute("aria-current", i === active ? "true" : "false");
+      });
+    }
+    track.addEventListener("scroll", markActive, {passive: true});
+    window.addEventListener("resize", markActive, {passive: true});
+    markActive();
+  }
+
   /* ---------- Full-screen still-image gallery ---------- */
   function initGallery() {
     var images = Array.from(document.querySelectorAll("figure .doc-frame > img"));
@@ -367,6 +399,7 @@
     initClips();
     initLoopClips();
     initReelCarousel();
+    initDiagramCarousel();
     initGallery();
   }
 

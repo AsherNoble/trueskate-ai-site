@@ -80,9 +80,8 @@
 .doc-h-photo--wide{height:calc(var(--cell) * 20)}
 .doc-h-photo--tall{height:calc(var(--cell) * 33)}
 .doc-h-photo > img{width:100%;height:100%;object-fit:cover}
-/* diagrams are never cropped: contain, letterboxed on --bg (the PNG's own ground).
-   29 cells fits a ~1:1 diagram across the 720px measure. */
-.doc-h-diagram{height:calc(var(--cell) * 29);background:var(--bg)}
+/* diagrams are never cropped: contain, letterboxed on --bg (the PNG's own ground). */
+.doc-h-diagram{background:var(--bg)}
 .doc-frame.doc-h-diagram > img{object-fit:contain}
 .doc-loop{position:relative}
 .doc-loop > video{width:100%;height:100%;object-fit:cover}
@@ -183,7 +182,6 @@
 .doc-h-photo{height:round(down,73cqw,var(--cell))}
 .doc-h-photo--wide{height:round(nearest,66.6667cqw,var(--cell))}
 .doc-h-photo--tall{height:round(down,110cqw,var(--cell))}
-.doc-h-diagram{height:round(down,97cqw,var(--cell))}
 .doc-figs:has(> .doc-h-figure){--photo-w:round(nearest,calc((100cqw - var(--cell)) * 0.4283),var(--cell));grid-template-columns:var(--photo-w) minmax(0,1fr);grid-auto-flow:row}
 .doc-figs:has(> .doc-h-figure) .doc-h-figure{height:round(nearest,calc((100cqw - var(--cell)) / 3.109),var(--cell))}
 .doc-figs:has(> .doc-h-photo){--photo-w:round(down,calc((100cqw - 2 * var(--cell)) / 3),var(--cell));grid-template-columns:repeat(3,var(--photo-w));grid-auto-flow:row}
@@ -233,6 +231,16 @@ body:has(.doc-gallery[open]){overflow:hidden}
   .doc-reel-nav button[aria-current="true"]::after{background:var(--accent)}
   .doc-caption__desktop{display:none}
   .doc-caption__mobile{display:inline}
+}
+
+/* Training and inference diagrams: side by side, or one swipeable slide each on mobile.
+   The two-cell gutter puts both columns on the grid (the measure is an even cell count). */
+.doc-figs--diagrams{--diagram-w:calc((100cqw - 2 * var(--cell)) / 2);grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--cell) * 2)}
+.doc-figs--diagrams .doc-h-diagram{height:round(nearest,calc(var(--diagram-w) * 1492 / 1348),var(--cell));min-width:0}
+@media (max-width:640px){
+  .doc-figs--diagrams{--diagram-w:100cqw;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:100%;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+  .doc-figs--diagrams::-webkit-scrollbar{display:none}
+  .doc-figs--diagrams .doc-h-diagram{scroll-snap-align:start;scroll-snap-stop:always}
 }
 
 /* Two recordings of different native proportions, sharing grid-aligned edges. */
